@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.jar.JarOutputStream;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
@@ -270,6 +271,9 @@ public class JarDiffPatcher implements JarDiffCodes
     protected void writeEntry (ZipOutputStream jos, ZipEntry entry, InputStream data)
         throws IOException
     {
+        // don't spend time on things that barely compress, like most images and sounds
+        boolean compress = entry.getCompressedSize() < entry.getSize() * 0.95;
+        jos.setLevel(compress ? Deflater.DEFAULT_COMPRESSION : Deflater.NO_COMPRESSION);
         jos.putNextEntry(new ZipEntry(entry.getName()));
 
         // Read the entry
