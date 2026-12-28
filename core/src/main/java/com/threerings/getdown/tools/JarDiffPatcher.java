@@ -5,12 +5,14 @@
 
 package com.threerings.getdown.tools;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
+import java.io.OutputStream;
 
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -281,7 +283,8 @@ public class JarDiffPatcher implements JarDiffCodes
     protected static ZipOutputStream makeOutputStream (File source, File target)
         throws IOException
     {
-        FileOutputStream out = new FileOutputStream(target);
+        // a zip stream writes its headers byte by byte, and the rest in pieces of 512 bytes
+        OutputStream out = new BufferedOutputStream(new FileOutputStream(target), WRITE_BUFFER_SIZE);
         String sourceName = source.getName();
         if (sourceName.endsWith(".jar") ||
             sourceName.endsWith(".jar.old")) return new JarOutputStream(out);
@@ -291,6 +294,7 @@ public class JarDiffPatcher implements JarDiffCodes
     }
 
     protected static final int DEFAULT_READ_SIZE = 2048;
+    protected static final int WRITE_BUFFER_SIZE = 64 * 1024;
 
     protected static final byte[] newBytes = new byte[DEFAULT_READ_SIZE];
     protected static byte[] oldBytes = new byte[DEFAULT_READ_SIZE];
